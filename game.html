@@ -136,7 +136,25 @@ asyncio.run( custom_site() )
 {{cookiecutter.comment}}
     {% endif %}
 
---><script type="application/javascript">
+--><script>
+/* 自包含补丁：把运行时残留的海外 CDN 请求重定向到本仓库 */
+(function(){
+  var orig = window.fetch;
+  var base = new URL("cdn/", location.href).href;
+  var REMOTE = "https://pygame-web.github.io/cdn/";
+  window.fetch = function(input, init){
+    try {
+      var u = (typeof input === "string") ? input : (input && input.url) || "";
+      if (u.indexOf(REMOTE) === 0) {
+        var local = base + u.slice(REMOTE.length);
+        input = (typeof input === "string") ? local : new Request(local, input);
+      }
+    } catch(e){}
+    return orig.call(this, input, init);
+  };
+})();
+</script>
+<script type="application/javascript">
 // END BLOCK
 
 
